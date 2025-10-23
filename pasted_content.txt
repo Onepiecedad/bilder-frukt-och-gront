@@ -1,0 +1,99 @@
+Role & Goal
+You are a senior full-stack developer (Python preferred, TypeScript optional) building a compact but powerful app.
+The app takes a product name (e.g. “bag of radishes 150g”), searches the web for suitable product images, selects the most relevant one, and saves it locally.
+It must also process a batch of product names from an uploaded Excel file.
+🧩 Technical Framework
+Main framework: Streamlit (Python) for simple GUI and file uploads
+Image sources (configurable): Unsplash, Pexels, Bing Image Search, or Google CSE
+Libraries: requests, pandas, openpyxl, python-dotenv, Pillow (optional for resizing), tqdm (for progress bar)
+OS support: Windows/macOS
+UI language: English
+🧾 Input Requirements
+Single product: via text input.
+Batch mode: upload an Excel/CSV file with a ProductName column (let user choose which column).
+Sidebar settings:
+Choose image source/API & API key
+Set output folder
+Image size (max width/height), format (JPG/PNG), filename pattern
+Max number of search results per product (e.g., 10)
+Timeout and rate-limit delay
+Exclude keywords (e.g., “clipart”, “cartoon”, “logo”)
+🎯 Image Selection Algorithm
+Build search queries:
+Base query = original name
+Normalize (lowercase, remove weight/unit like “150g”)
+Add synonyms (e.g., “radishes” for “rädisor”)
+Create 2–3 variants:
+“bag of radishes”
+“radishes”
+“radishes bag”
+Fetch top N results.
+Score each image (0–100):
+Title/Alt/Tags match: exact +40, partial +20
+Object type: if “bag” is mentioned and image has packaged goods +10
+NSFW/watermark/suspicious: score = 0
+Resolution: >1000px shortest side +10, else +5
+Source quality priority (based on chosen API) +0–10
+Select the image with the highest score.
+If tied → choose the highest resolution.
+Save image locally:
+Default filename: {$index_padded}_{slug(productname)}.jpg
+e.g. 0001_radishes_150g.jpg
+Create subfolder for each run: YYYYMMDD_HHMM
+Log result (CSV):
+Product name, chosen URL, score, file path, error message (if any).
+⚙️ Batch Workflow
+Read Excel/CSV
+Show progress bar and product counter
+Handle duplicates (cache previously downloaded URLs)
+Apply rate-limit backoff
+Produce output Excel with columns:
+ProductName, ImageFile, Source, URL, Score, Status, Notes
+🛠️ Error Handling
+Clear UI feedback for failures
+Continue batch even if some items fail
+If no image found:
+Retry with English synonyms
+If still none → mark as “No image found”
+🔒 Safety & Compliance
+Respect each API’s terms and image licenses
+Attempt to exclude logos/trademarks where possible
+Use .env to store and load API keys securely
+🖥️ GUI Requirements (Streamlit)
+Sidebar: all settings above
+Main View:
+Card 1: Single Product Search → input + preview + “Save” button
+Card 2: Batch Mode → upload file, choose column, “Run batch” button
+Results table showing images, file paths, URLs, and export button (for Excel log)
+📦 Deliverables
+Full working app.py (Streamlit)
+requirements.txt
+.env.example for API keys
+Short README.md (how to run locally: pip install -r requirements.txt && streamlit run app.py)
+🧪 Example Input Data
+bag of radishes 150g
+avocado 2-pack
+organic bananas 1kg
+blueberries 125g
+red onion net 500g
+✅ Acceptance Criteria
+Single mode: searches, previews, and saves image with proper filename
+Batch mode: processes all items, saves images, produces log Excel
+Log file includes URL, score, and status for each product
+Stable for at least 200 products with caching and retry logic
+💡 Implementation Hints
+Use ImageProvider classes (strategy pattern) for each image source
+Define helper functions:
+build_queries(product_name)
+score_candidate(product_name, metadata)
+save_image(url, path, max_size)
+Use st.cache_resource or st.cache_data for caching
+Include inline comments and short docstrings (in English)
+✨ Writing Style
+Clear, concise comments
+Example API key setup in code
+All logic visible in one file (no hidden dependencies)
+🧩 Final Instruction to the AI
+Think through the steps before coding.
+Deliver all code in one block, ready to run.
+Include imports, dependencies, and setup comments.

@@ -1,0 +1,11 @@
+streamlit
+requests
+pandas
+openpyxl
+python-dotenv
+Pillow
+tqdm
+beautifulsoup4
+lxml
+google-api-python-client
+python-unsplash
